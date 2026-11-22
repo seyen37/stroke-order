@@ -1,3 +1,8 @@
+> ⚠️ **已過時，正本在 personal-playbook。**本檔是 2026-05-04 的舊副本（約 2,400 行），
+> personal-playbook 的現行 `PROJECT_PLAYBOOK.md` 已超過 6,800 行。請以正本為準；本檔只為了
+> 舊文件與 `scripts/*_cherry_pick_2026-05-04.py` 的連結不斷而保留，**不再更新**。
+> （2026-11-22 依 personal-playbook 通知加註。）
+
 # 個人專案 Playbook
 
 > 許士彥（Hsu Shih-Yen）GitHub 專案的標準化實踐。

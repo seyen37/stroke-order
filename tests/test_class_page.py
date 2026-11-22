@@ -128,3 +128,11 @@ def test_guide_links_class_page(client):
     t = client.get("/guide").text
     assert 'href="/class"' in t and "課堂筆順" in t
     assert 'href="/teach"' in t and 'href="/myfont"' in t   # 既有入口仍在
+
+
+def test_index_has_class_entry(client):
+    """v0.14.306：/class 上線五天使用 0——主頁書寫練習群加入口。"""
+    page = client.get("/").text
+    write_group = page.split('class="mode-group show" data-g="write"')[1] \
+                      .split('data-g="make"')[0]
+    assert 'href="/class"' in write_group and "課堂筆順" in write_group

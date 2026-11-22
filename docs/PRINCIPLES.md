@@ -1,5 +1,8 @@
 # 共通性原則（Cross-cutting Engineering Principles）
 
+> **跨專案通則見 personal-playbook 的短版守則（「協作共通性原則_跨機跨階段.md」）。本檔只收本專案特有的內容。**
+> （2026-11-22 依 personal-playbook 通知加註；與短版守則重複的條目改成引用，待後續另輪處理。）
+
 兩日 r28–r29k 15 個 phase 累積出的 senior-level 工程習慣彙整。每條原則一個段落 + 適用場景 + 反例 + 出處 phase。
 
 ---
