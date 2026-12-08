@@ -226,6 +226,7 @@ shadow）→ `<dialog>`（原生遮罩）。分享庫卡片 shadow
 | 米字格外框 | `--t-mizi` | `#e0a39e` | `src/stroke_order/web/static/teacher/theme.css` |
 | 米字格虛線 | `--t-mizi-guide` | `#ebbcb7` | `src/stroke_order/web/static/teacher/theme.css` |
 | 焦點圈 | `--t-focus` | `#e07a72` | `src/stroke_order/web/static/teacher/theme.css` |
+| 結構要訣輔助線 | `--t-guide` | `#3d5a8c` | `src/stroke_order/web/static/teacher/theme.css` |
 
 對比實測（WCAG AA ≥4.5:1）：白字/朱紅 5.17、白字/墨綠 6.29、輔助字/
 米底 5.50、提示字/黃底 6.59、朱紅字/米底 4.71。
@@ -288,9 +289,9 @@ shadow）→ `<dialog>`（原生遮罩）。分享庫卡片 shadow
 | 大按鈕 | `.t-btn-lg` | 加大尺寸 | 頁面級動作（頂部輸入列） | 卡片內控制 |
 | 字片列 | `.t-chips` | 字片的換行容器 | 包一組 `.t-chip` | 單一字片 |
 | 字片 | `.t-chip` | 可點的字／詞；`.big` 單字切換、`.on` 目前、`.done` 已完成 | 範例字、逐字切換、造詞換查 | 一般按鈕動作 |
-| 徽章 | `.t-badge` | 暖黃小標；`.meta` 中性灰 | 資料來源、注音／部首／筆畫等屬性 | 可點的東西 |
+| 徽章 | `.t-badge` | 暖黃小標；`.meta` 中性灰；`.hint-radical` 灰底藍框（偏旁要訣） | 資料來源、注音／部首／筆畫等屬性、結構要訣文字 | 可點的東西 |
 | 米字格 | `.t-mizi` | 紅框＋十字對角虛線，內放 svg／canvas | 單字示範、描寫格 | 多字排版（用 /api/grid） |
-| 筆順播放容器 | `.t-glyph` | 配 `teacher/player.mjs`：底字 `.ghost`、筆畫 `.ink`、目前 `.cur`、關底字 `.no-ghost` | 和 `.t-mizi` 同元素，放 `StrokePlayer` | 自寫動畫（一律用 player.mjs） |
+| 筆順播放容器 | `.t-glyph` | 配 `teacher/player.mjs`：底字 `.ghost`、筆畫 `.ink`、目前 `.cur`、關底字 `.no-ghost`；結構要訣 `.hints`（加 `.show-hints` 才顯示，`--t-guide` 藍墨虛線／圓圈） | 和 `.t-mizi` 同元素，放 `StrokePlayer`；要訣用 `setHints()`＋`showHints()` | 自寫動畫或自畫要訣線（一律用 player.mjs） |
 | 字義卡 | `.t-sense` | `.n` 編號、`.ex` 例句、`.lab` 例字標 | 教育部釋義，經 `dictcard.mjs` 切卡 | 自己改寫的釋義文字（CC BY-ND 不改寫） |
 | 提示框 | `.t-note` | 暖黃底左緣線 | 一句提醒、注意事項 | 錯誤訊息（用 `.t-status.warn`） |
 | 狀態列 | `.t-status` | `.ok` 墨綠、`.warn` 暖黃字；空的時候可隱藏 | 載入中、成功、失敗的一行回饋 | 長段說明 |

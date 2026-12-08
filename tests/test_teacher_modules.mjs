@@ -130,5 +130,42 @@ test('projectionKey：簡報筆／鍵盤對應、未知鍵回 null', () => {
   assert.equal(projectionKey('ArrowDown'), 'next');
   assert.equal(projectionKey('W'), 'trace');
   assert.equal(projectionKey('Escape'), 'exit');
+  assert.equal(projectionKey('h'), 'hints');
   assert.equal(projectionKey('a'), null);
+});
+
+// ---- v0.14.307：結構要訣 overlay ----
+import { hintsSvg } from '../src/stroke_order/web/static/teacher/player.mjs';
+import { hintLabelsHtml } from '../src/stroke_order/web/static/teacher/hintctl.mjs';
+
+test('hintsSvg：scale(0.5) 對齊播放器、線與圓、空則不輸出、kind 只留安全字元', () => {
+  const h = [{ kind: 'equal_horizontals', lines: [[10, 20, 30, 40.4]], circles: [[50, 60, 7]] },
+             { kind: 'pie_na"><script>', lines: [[1, 2, 3, 4]], circles: [] }];
+  const s = hintsSvg(h);
+  assert.ok(s.startsWith('<g class="hints" transform="scale(0.5)">'));
+  assert.ok(s.includes('<line class="equal_horizontals" x1="10" y1="20" x2="30" y2="40"/>'));
+  assert.ok(s.includes('<circle class="equal_horizontals" cx="50" cy="60" r="7"/>'));
+  assert.ok(!s.includes('<script') && s.includes('class="pie_nascript"'));
+  assert.equal(hintsSvg([]), '');
+  assert.equal(hintsSvg(null), '');
+});
+
+test('hintLabelsHtml：有要訣列徽章、沒有就照實說、不支援另一句、XSS 跳脫', () => {
+  assert.ok(hintLabelsHtml({ supported: true, labels: ['中豎對正'] }).includes('<span class="t-badge">中豎對正</span>'));
+  assert.ok(hintLabelsHtml({ supported: true, labels: [] }).includes('寧可不標'));
+  assert.ok(hintLabelsHtml({ supported: false, labels: [] }).includes('不支援'));
+  assert.ok(!hintLabelsHtml({ supported: true, labels: ['<b>x'] }).includes('<b>'));
+  assert.equal(hintLabelsHtml(null), '');
+});
+
+test('hintLabelsHtml：偏旁要訣徽章（位置名、跳脫）；不支援幾何時偏旁照列', () => {
+  const r = [{ pos: 'L', radical: '亻', tip: '撇短豎長' }];
+  const a = hintLabelsHtml({ supported: true, labels: ['中豎對正'], radicals: r });
+  assert.ok(a.includes('<span class="t-badge hint-radical">亻（左旁）撇短豎長</span>'));
+  assert.ok(a.indexOf('中豎對正') < a.indexOf('亻'));
+  const b = hintLabelsHtml({ supported: true, labels: [], radicals: r });
+  assert.ok(b.includes('hint-radical') && !b.includes('寧可不標'));
+  const c = hintLabelsHtml({ supported: false, labels: [], radicals: r });
+  assert.ok(c.includes('hint-radical') && c.includes('不支援'));
+  assert.ok(!hintLabelsHtml({ supported: true, labels: [], radicals: [{ pos: 'T', radical: '<i>', tip: '<b>' }] }).includes('<b>'));
 });

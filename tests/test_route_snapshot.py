@@ -30,6 +30,7 @@ ROUTE_SNAPSHOT = {
     ("GET", "/api/cns-stroke-diagnostics/{char}"),
     ("GET", "/api/components/{char}"),
     ("GET", "/api/components/{char}/family"),
+    ("GET", "/api/structure-hints/{char}"),   # v0.14.307 結構要訣
     ("POST", "/api/coverage/recommend"),
     ("GET", "/api/coverset/list"),
     ("GET", "/api/coverset/{name}"),

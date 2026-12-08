@@ -230,6 +230,18 @@ def components_data(char: str):
         "is_atomic": is_atomic(char, ids_map),
     }
 
+@router.get("/api/structure-hints/{char}")
+def structure_hints_data(char: str):
+    """v0.14.307：結構要訣（多橫等距／撇捺高低／中豎對正）。
+
+    描述的是本站標準楷書字形本身的幾何事實；只回傳算得有把握的要訣
+    （評估：國小常用字前 300 字，86 字有標、目視錯 2 個）。
+    """
+    from ...structure_hints import hints_payload
+    c, _r, _ = _pipeline._load(char, "auto", "animation")
+    return hints_payload(c)
+
+
 @router.get("/api/metrics")
 def api_metrics():
     """D2：匿名使用計數快照（Blueprint gate 判定用的溫度計）。

@@ -27,6 +27,27 @@ export function playerSvg(strokes) {
     `<g class="ink" transform="translate(0, 900) scale(1, -1)">${ps}</g></svg>`;
 }
 
+/**
+ * v0.14.307 結構要訣 overlay（/api/structure-hints 的 hints）。
+ * 要訣座標是 2048 em、Y 朝下；播放器畫面＝hanzi-writer 1024、翻轉後的螢幕
+ * 座標恰好是 (x/2, y/2)，所以整組 scale(0.5) 就對齊。顏色由 theme.css 的
+ * .t-glyph .hints 規則決定（--t-guide），本模組不寫色值。
+ */
+export function hintsSvg(hints) {
+  const n = v => Number(v).toFixed(0);
+  const parts = [];
+  for (const h of hints || []) {
+    const k = String(h.kind || '').replace(/[^a-z_]/g, '');
+    for (const [x1, y1, x2, y2] of h.lines || []) {
+      parts.push(`<line class="${k}" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"/>`);
+    }
+    for (const [cx, cy, r] of h.circles || []) {
+      parts.push(`<circle class="${k}" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}"/>`);
+    }
+  }
+  return parts.length ? `<g class="hints" transform="scale(0.5)">${parts.join('')}</g>` : '';
+}
+
 export class StrokePlayer {
   /**
    * @param {HTMLElement} box 容器（通常是 .t-mizi.t-glyph）
@@ -49,6 +70,17 @@ export class StrokePlayer {
     this.paths = [...this.box.querySelectorAll('.ink path')];
     this._show(0);
   }
+
+  /** 換上這個字的結構要訣（load 會清掉；換字後要重設）。 */
+  setHints(hints) {
+    const svg = this.box.querySelector('svg');
+    if (!svg) return;
+    svg.querySelector('.hints')?.remove();
+    svg.insertAdjacentHTML('beforeend', hintsSvg(hints));
+  }
+
+  /** 顯示／隱藏要訣 overlay（容器加 .show-hints）。 */
+  showHints(on) { this.box.classList.toggle('show-hints', !!on); }
 
   setSpeed(key) { this.interval = SPEEDS[key] || SPEEDS.normal; }
   setGhost(on) { this.box.classList.toggle('no-ghost', !on); }

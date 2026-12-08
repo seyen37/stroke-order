@@ -30,6 +30,7 @@
   --t-mizi: #e0a39e;        /* 米字格外框 */
   --t-mizi-guide: #ebbcb7;  /* 米字格虛線 */
   --t-focus: #e07a72;
+  --t-guide: #3d5a8c;        /* 結構要訣輔助線（藍墨，借字帖講解圖的慣例） */
   --t-radius-card: 16px;
   --t-radius-btn: 10px;
   --t-radius-chip: 8px;
@@ -133,6 +134,9 @@ body.t-page {
 }
 .t-badge.meta { background: var(--t-soft); color: var(--t-fg);
                 border-color: var(--t-line); font-weight: 400; }
+/* v0.14.308 偏旁要訣（teacher/hintctl.mjs）：查表來的寫法要訣，和幾何要訣分色 */
+.t-badge.hint-radical { background: var(--t-soft); color: var(--t-fg);
+                        border-color: var(--t-guide); font-weight: 400; }
 
 /* ---------- 米字格（紅框＋虛線）：內容放 SVG 或 canvas ---------- */
 .t-mizi {
@@ -192,6 +196,14 @@ body.t-page {
 .t-glyph .ink path { fill: var(--t-fg); opacity: 0; transition: opacity .2s; }
 .t-glyph .ink path.on { opacity: 1; }
 .t-glyph .ink path.cur { fill: var(--t-primary); }
+/* v0.14.307 結構要訣 overlay（teacher/player.mjs hintsSvg）：預設隱藏，
+   容器加 .show-hints 才顯示；座標 2048 em，線寬以該單位計。 */
+.t-glyph .hints { display: none; }
+.t-glyph.show-hints .hints { display: inline; }
+.t-glyph .hints line { stroke: var(--t-guide); stroke-width: 14;
+                       stroke-dasharray: 54 36; fill: none; }
+.t-glyph .hints circle { stroke: var(--t-guide); stroke-width: 12; fill: none; }
+.t-glyph .hints line.pie_na { stroke-dasharray: 18 26; stroke-width: 16; }
 .t-sense .ex .lab {
   display: inline-block; margin-right: 6px; padding: 0 6px;
   border-radius: 4px; font-size: 12px; font-weight: 600;

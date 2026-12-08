@@ -25,6 +25,8 @@
   #glyph.t-mizi { max-width:360px; }
   .ctl { display:flex; flex-wrap:wrap; gap:6px; justify-content:center;
          margin-top:14px; }
+  .hint-labels { text-align:center; margin-top:10px; font-size:13px; }
+  .hint-labels .hint-none { color:var(--t-muted); }
   .ctl select { font:inherit; font-size:14px; padding:6px 8px;
                 border:1px solid var(--t-line); border-radius:var(--t-radius-btn);
                 background:var(--t-surface); color:var(--t-fg); }
@@ -108,7 +110,10 @@
           <option value="fast">快</option>
         </select>
         <button class="t-btn" id="speak-char" type="button">🔊 唸字</button>
+        <button class="t-btn t-btn-ghost" id="hints" type="button"
+                aria-pressed="false" title="自動標出多橫等距、撇捺高低、中豎對正（只標算得有把握的）">結構要訣</button>
       </div>
+      <div class="hint-labels" id="hint-labels" hidden></div>
     </section>
 
     <section class="t-card">
@@ -198,6 +203,7 @@
 
 <script type="module">
 import { StrokePlayer, glyphSvg } from '/static/teacher/player.mjs?v=__V__';
+import { createHintToggle } from '/static/teacher/hintctl.mjs?v=__V__';
 import { esc, sensesHtml, firstExample } from '/static/teacher/dictcard.mjs?v=__V__';
 
 const $ = id => document.getElementById(id);
@@ -208,6 +214,9 @@ const player = new StrokePlayer($('glyph'), {
     $('stepinfo').textContent = total ? `第 ${n}／${total} 筆` : '';
   },
 });
+
+const hintCtl = createHintToggle({
+  button: $('hints'), labelsEl: $('hint-labels'), player });
 
 function speak(t){
   if(!t) return;
@@ -266,6 +275,7 @@ function render(){
   $('content').hidden = false;
   player.load(cur.strokes);
   player.play();
+  hintCtl.setChar(cur.ch);
   $('card-ch').textContent = cur.ch;
   $('meta').innerHTML =
     `<span class="t-badge meta">${esc(cur.meta.unicode)}</span>`+

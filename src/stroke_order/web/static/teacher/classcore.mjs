@@ -61,7 +61,7 @@ export function findWord(dict, word) {
 }
 
 /** R4 投影模式鍵盤：遙控簡報筆多半送 PageUp/PageDown 與方向鍵。
- *  空白＝播放、→／PageDown＝下一筆、↑↓＝換字、W＝描寫切換、Esc＝離開。 */
+ *  空白＝播放、→／PageDown＝下一筆、↑↓＝換字、W＝描寫切換、H＝結構要訣、Esc＝離開。 */
 export function projectionKey(key) {
   switch (key) {
     case ' ': case 'Enter': return 'play';
@@ -69,6 +69,7 @@ export function projectionKey(key) {
     case 'ArrowUp': return 'prev';
     case 'ArrowDown': return 'next';
     case 'w': case 'W': return 'trace';
+    case 'h': case 'H': return 'hints';
     case 'Escape': return 'exit';
     default: return null;
   }
