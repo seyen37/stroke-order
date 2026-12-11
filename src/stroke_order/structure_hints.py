@@ -275,4 +275,4 @@ def hints_payload(c: Character) -> dict:
             labels.append(h.label)
     return {"char": c.char, "frame": "em2048-ydown", "supported": supported,
             "labels": labels, "hints": [h.to_dict() for h in hints],
-            "radicals": [t.to_dict() for t in radical_tips_for(_ids(c.char))]}
+            "radicals": [t.to_dict() for t in radical_tips_for(_ids(c.char), char=c.char)]}

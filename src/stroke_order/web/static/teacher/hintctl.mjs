@@ -7,7 +7,7 @@
 // ======================================================================
 import { esc } from './dictcard.mjs?v=__V__';
 
-const POS_LABEL = { L: '左旁', R: '右旁', T: '字頭', B: '字底' };
+const POS_LABEL = { L: '左旁', R: '右旁', T: '字頭', B: '字底', F: '外框' };
 
 /** 偏旁要訣（v0.14.308；查表，與筆畫分類無關）。 */
 function radicalBadges(payload) {

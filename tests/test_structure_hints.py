@@ -127,6 +127,8 @@ def test_split_binary_nested_and_rejects():
     assert split_binary("⿰亻門") == ("⿰", "亻", "門")
     assert split_binary("⿱⿱一二心") == ("⿱", "⿱一二", "心")
     assert split_binary("⿲彳⿱山一攵") is None      # 三分結構不查
+    assert split_binary("⿸广⿱廿又") == ("⿸", "广", "⿱廿又")
+    assert split_binary("⿴囗玉") is None            # 全包圍不查
     assert split_binary("⿰亻") is None             # 殘缺 IDS
     assert split_binary("人") is None and split_binary("") is None
 
@@ -136,16 +138,15 @@ def test_lookup_by_position_and_status():
     assert radical_tips_for("⿰阝昜")[0].tip.startswith("耳朵小")     # 左耳
     assert radical_tips_for("⿰者阝")[0].tip.startswith("耳朵大")     # 右耳
     assert radical_tips_for("⿰亻門") and not radical_tips_for("⿰門亻")  # 位置要對
-    # 待審列不顯示，但 include_pending 拿得到（含 ⺮ 的 IDS 別名 竹）
-    assert radical_tips_for("⿱竹寺") == []
-    assert radical_tips_for("⿱竹寺", include_pending=True)[0].radical == "⺮"
+    # ⺮ 的 IDS 別名 竹
+    assert radical_tips_for("⿱竹寺")[0].radical == "⺮"
 
 
 def test_table_hygiene():
     keys = [(t.pos, f) for t in RADICAL_TIPS for f in t.forms()]
     assert len(keys) == len(set(keys))
     for t in RADICAL_TIPS:
-        assert t.pos in "LRTB" and t.status in ("ok", "pending")
+        assert t.pos in "LRTBF" and t.status in ("ok", "pending")
         assert 0 < len(t.tip) <= 14, t
 
 
@@ -155,3 +156,19 @@ def test_api_radicals_field(client):
                               "tip": "撇短豎長，豎從撇中段起筆"}]
     assert client.get("/api/structure-hints/想").json()["radicals"][0]["radical"] == "心"
     assert client.get("/api/structure-hints/人").json()["radicals"] == []
+
+
+def test_frame_and_exclude():
+    # 半包圍只查外框；內部不查
+    assert [t.radical for t in radical_tips_for("⿸广⿱廿又")] == ["广"]
+    assert [t.radical for t in radical_tips_for("⿺走巳")] == ["走"]
+    # 王＝⿱一土 拆得出土字底，但不是 → 排除；型才是
+    assert radical_tips_for("⿱一土", char="王") == []
+    assert radical_tips_for("⿱刑土", char="型")[0].radical == "土"
+
+
+def test_api_frame_radical(client):
+    r = client.get("/api/structure-hints/度").json()["radicals"]
+    assert r == [{"pos": "F", "pos_name": "外框", "radical": "广",
+                  "tip": "點靠右，橫短，撇要長"}]
+    assert client.get("/api/structure-hints/王").json()["radicals"] == []

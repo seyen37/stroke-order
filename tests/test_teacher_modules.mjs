@@ -168,4 +168,5 @@ test('hintLabelsHtml：偏旁要訣徽章（位置名、跳脫）；不支援幾
   const c = hintLabelsHtml({ supported: false, labels: [], radicals: r });
   assert.ok(c.includes('hint-radical') && c.includes('不支援'));
   assert.ok(!hintLabelsHtml({ supported: true, labels: [], radicals: [{ pos: 'T', radical: '<i>', tip: '<b>' }] }).includes('<b>'));
+  assert.ok(hintLabelsHtml({ supported: true, labels: [], radicals: [{ pos: 'F', radical: '广', tip: '點靠右' }] }).includes('广（外框）點靠右'));
 });
