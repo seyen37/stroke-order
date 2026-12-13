@@ -31,6 +31,7 @@ ROUTE_SNAPSHOT = {
     ("GET", "/api/components/{char}"),
     ("GET", "/api/components/{char}/family"),
     ("GET", "/api/structure-hints/{char}"),   # v0.14.307 結構要訣
+    ("GET", "/api/penctrl"),   # v0.14.310 控筆練習紙
     ("POST", "/api/coverage/recommend"),
     ("GET", "/api/coverset/list"),
     ("GET", "/api/coverset/{name}"),

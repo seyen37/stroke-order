@@ -930,6 +930,82 @@ def manuscript(
     return Response(content=body, media_type=mime, headers=headers)
 
 
+# ------ 控筆練習紙 penctrl（v0.14.310） ------------------------------
+
+@router.get("/api/penctrl")
+def penctrl(
+    patterns: str = Query("hline,vline,grid", max_length=120,
+                          description="逗號分隔：hline,vline,grid,steps,spiral,wave,spring,turn"),
+    spacing: int = Query(10, description="線距 mm：8 / 10 / 12 / 15"),
+    trace: str = Query("half", pattern="^(full|half|start)$",
+                       description="full 全描｜half 描左半｜start 只留起筆點"),
+    header: bool = Query(True, description="頁首姓名／日期欄"),
+    paper: str = Query("a4", pattern="^(a4|a5|letter)$"),
+    format: str = Query("svg", pattern="^(svg|pdf|png)$"),
+    page: Optional[int] = Query(None, ge=1, description="png 第幾頁"),
+    dpi: int = Query(_DEFAULT_DPI, ge=_MIN_DPI, le=600),
+    download: bool = Query(False),
+):
+    """控筆練習紙：運筆描寫底稿（直線、交叉格、長短漸變、圓圈、波浪、彈簧圈、轉折）。
+
+    多選圖案依序往下排、滿一頁換頁。svg 單頁直接回 SVG、多頁回 ZIP；
+    pdf 為單一多頁檔；png 一次一頁（``page``）。
+    """
+    from types import SimpleNamespace
+    from ...exporters.penctrl import (
+        PATTERNS, SPACINGS_MM, label_text, render_penctrl_pages,
+    )
+    from ...exporters.multi_page import (
+        PAPER_SIZES_MM, render_pages_as_single_or_zip,
+    )
+    from ..char_pipeline import build_text_glyphs
+
+    keys = [k.strip() for k in patterns.split(",") if k.strip()]
+    keys = list(dict.fromkeys(keys))           # 去重、保序
+    if not keys:
+        raise HTTPException(422, detail="patterns 不可為空")
+    bad = [k for k in keys if k not in PATTERNS]
+    if bad:
+        raise HTTPException(
+            422, detail=f"未知圖案 {bad}；可用：{','.join(PATTERNS)}")
+    if spacing not in SPACINGS_MM:
+        raise HTTPException(
+            422, detail=f"spacing 只接受 {list(SPACINGS_MM)}（mm）")
+
+    pw, ph = PAPER_SIZES_MM[paper]
+    glyphs = build_text_glyphs(label_text(header, keys))
+    svgs = render_penctrl_pages(
+        keys, spacing_mm=spacing, trace=trace, header=header,
+        paper_mm=(pw, ph), glyphs=glyphs)
+    size = SimpleNamespace(width_mm=pw, height_mm=ph)
+    pages = [SimpleNamespace(layout=SimpleNamespace(size=size), svg=sv)
+             for sv in svgs]
+    base_headers = {"X-Stroke-Order-Pages": str(len(pages))}
+
+    def renderer(p):
+        return p.svg
+
+    raster = _paged_raster_response(
+        format, pages, renderer, page=page, basename="penctrl",
+        envelope_mode="penctrl", dpi=dpi, download=download,
+        base_headers=base_headers)
+    if raster is not None:
+        return raster
+    if len(pages) == 1:
+        headers = dict(base_headers)
+        if download:
+            headers["Content-Disposition"] = _content_disposition(
+                "penctrl", "svg")
+        return svg_response(svgs[0], headers=headers, mode="penctrl")
+    body, mime, ext = render_pages_as_single_or_zip(
+        pages, renderer, filename_prefix="penctrl",
+        envelope_mode="penctrl", app_version=APP_VERSION)
+    headers = dict(base_headers)
+    if download:
+        headers["Content-Disposition"] = _content_disposition("penctrl", ext)
+    return Response(content=body, media_type=mime, headers=headers)
+
+
 # ------ 字帖 grid mode ---------------------------------------------
 
 @router.get("/api/grid")

@@ -256,6 +256,7 @@ def create_app() -> FastAPI:
         ("/api/handfont", "handfont"),
         ("/api/popup", "popup"), ("/api/card", "card"),
         ("/api/zentangle", "zentangle"), ("/api/mandala", "mandala"),
+        ("/api/penctrl", "penctrl"),
         ("/teach", "teach_page"), ("/guide", "guide_page"),
         ("/myfont", "myfont_page"), ("/class", "class_page"),
     )

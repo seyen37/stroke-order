@@ -191,6 +191,25 @@
     </section>
   </div>
 </div>
+
+<section class="t-card" id="penctrl">
+  <h2>控筆練習紙<span class="t-sub">運筆描寫底稿，可列印</span></h2>
+  <div class="hint">勾選要練的圖案，依序往下排、滿一頁自動換頁。灰色虛線照著描，
+    紅點是起筆處、箭頭是運筆方向。</div>
+  <div class="row" id="pc-patterns"></div>
+  <div class="row">
+    <label class="short" for="pc-spacing" style="margin:0;">線距</label>
+    <select id="pc-spacing"></select>
+    <label class="short" for="pc-trace" style="margin:0;">描寫</label>
+    <select id="pc-trace"></select>
+    <label><input type="checkbox" id="pc-header" checked> 頁首姓名／日期</label>
+  </div>
+  <div class="row">
+    <button class="t-btn t-btn-primary" id="pc-view" type="button">開啟 PDF</button>
+    <button class="t-btn t-btn-ghost" id="pc-dl" type="button">⬇ 下載 PDF</button>
+    <span class="hint" id="pc-msg"></span>
+  </div>
+</section>
 </main>
 
 <footer class="t-footer">
@@ -205,6 +224,7 @@
 import { StrokePlayer, glyphSvg } from '/static/teacher/player.mjs?v=__V__';
 import { createHintToggle } from '/static/teacher/hintctl.mjs?v=__V__';
 import { esc, sensesHtml, firstExample } from '/static/teacher/dictcard.mjs?v=__V__';
+import { PENCTRL_PATTERNS, PENCTRL_SPACINGS, PENCTRL_TRACES, penctrlUrl } from '/static/teacher/penctrl.mjs?v=__V__';
 
 const $ = id => document.getElementById(id);
 let cur = null;   // {ch, meta, strokes, ids, leaves:[{ch,cat}], dict}
@@ -539,6 +559,34 @@ document.addEventListener('click', e => {
   }
 });
 gen();
+
+// ---- 控筆練習紙（v0.14.310） ----
+(() => {
+  const box = document.getElementById('pc-patterns');
+  const on = new Set(['hline', 'vline', 'grid']);
+  box.innerHTML = PENCTRL_PATTERNS.map(([k, n]) =>
+    `<label><input type="checkbox" value="${k}"${on.has(k) ? ' checked' : ''}> ${n}</label>`).join(' ');
+  document.getElementById('pc-spacing').innerHTML = PENCTRL_SPACINGS.map(v =>
+    `<option value="${v}"${v === 10 ? ' selected' : ''}>${v} mm</option>`).join('');
+  document.getElementById('pc-trace').innerHTML = PENCTRL_TRACES.map(([k, n]) =>
+    `<option value="${k}">${n}</option>`).join('');
+  const url = (download) => penctrlUrl({
+    patterns: [...box.querySelectorAll('input:checked')].map(i => i.value),
+    spacing: document.getElementById('pc-spacing').value,
+    trace: document.getElementById('pc-trace').value,
+    header: document.getElementById('pc-header').checked,
+    download,
+  });
+  const go = (download) => {
+    const u = url(download);
+    const msg = document.getElementById('pc-msg');
+    if (!u) { msg.textContent = '請至少勾選一種圖案。'; return; }
+    msg.textContent = '';
+    if (download) location.href = u; else window.open(u, '_blank', 'noopener');
+  };
+  document.getElementById('pc-view').addEventListener('click', () => go(false));
+  document.getElementById('pc-dl').addEventListener('click', () => go(true));
+})();
 </script>
 </body>
 </html>

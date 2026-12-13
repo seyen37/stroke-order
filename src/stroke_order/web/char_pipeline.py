@@ -360,6 +360,28 @@ def build_digit_glyphs() -> dict:
     return glyphs
 
 
+def build_text_glyphs(text: str) -> dict:
+    """v0.14.310：任意標籤文字的字形表（noto_hei）——控筆練習紙的標題用。
+
+    與 ``build_digit_glyphs`` 同一套規矩：走字形路徑不用 ``<text>``
+    （§5bv），noto_hei 缺席時回空 dict，呼叫端省略文字、不補符號（§87）。
+    """
+    glyphs: dict = {}
+    try:
+        from ..sources.noto_hei import get_hei_source
+        hei = get_hei_source()
+    except Exception:
+        return {}
+    for ch in set(text):
+        try:
+            g = hei.get_character(ch)
+        except Exception:
+            continue
+        if g is not None and g.strokes:
+            glyphs[ch] = g
+    return glyphs
+
+
 def build_info_rows(chars: list[str]) -> tuple[list[dict], dict]:
     """W2：生字清單 → ``(info_rows, info_glyphs)``，餵給 ``render_grid_svg``。
 
